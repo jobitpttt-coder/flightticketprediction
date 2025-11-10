@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyPrice Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #dbeafe 0%, #ffffff 50%, #f3e8ff 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .7; }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div id="app">
+        <!-- Login/Signup Page -->
+        <div id="login-page" class="min-h-screen flex items-center justify-center p-4">
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
+                <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse delay-1000"></div>
+            </div>
+            
+            <div class="relative bg-white rounded-2xl card-shadow w-full max-w-md p-8">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mb-4">
+                        <i data-lucide="plane" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">SkyPrice Predictor</h1>
+                    <p class="text-gray-600">Find the best flight prices</p>
+                </div>
+
+                <div class="flex mb-6 bg-gray-100 rounded-lg p-1">
+                    <button id="login-tab" class="flex-1 py-2 px-4 rounded-md transition-all bg-white shadow-md text-blue-600 font-semibold">
+                        Login
+                    </button>
+                    <button id="signup-tab" class="flex-1 py-2 px-4 rounded-md transition-all text-gray-600">
+                        Sign Up
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div id="name-field" class="hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="name-input" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" placeholder="John Doe">
+                        <p id="name-error" class="text-red-500 text-sm mt-1 hidden"></p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="email-input" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" placeholder="you@example.com">
+                        <p id="email-error" class="text-red-500 text-sm mt-1 hidden"></p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="password-input" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" placeholder="••••••••">
+                        <p id="password-error" class="text-red-500 text-sm mt-1 hidden"></p>
+                    </div>
+
+                    <button id="auth-button" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all shadow-lg">
+                        Login
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div id="search-page" class="min-h-screen hidden">
+            <nav class="bg-white shadow-md">
+                <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-lg">
+                            <i data-lucide="plane" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-800">SkyPrice Predictor</h1>
+                    </div>
+                    <button id="logout-button" class="flex items-center space-x-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="max-w-4xl mx-auto px-4 py-12">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">Find Your Perfect Flight</h2>
+                    <p class="text-xl text-gray-600">Compare prices across months and save big</p>
+                </div>
+
+                <div class="bg-white rounded-2xl card-shadow p-8 space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">From (Departure City)</label>
+                            <select id="from-select" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                                <option value="">Select departure city</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">To (Destination Country)</label>
+                            <select id="to-select" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                                <option value="">Select destination country</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Airline</label>
+                            <select id="airline-select" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                                <option value="">Select airline</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Class</label>
+                            <select id="class-select" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                                <option value="">Select class</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="search-button" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 rounded-lg font-semibold text-lg hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all shadow-lg">
+                        Search Prices
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="results-page" class="min-h-screen hidden">
+            <nav class="bg-white shadow-md">
+                <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-lg">
+                            <i data-lucide="plane" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-800">SkyPrice Predictor</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="new-search-button" class="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition font-semibold">
+                            New Search
+                        </button>
+                        <button id="results-logout-button" class="flex items-center space-x-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="max-w-7xl mx-auto px-4 py-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Flight Details</h2>
+                    <div class="grid md:grid-cols-4 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Route</p>
+                            <p id="route-display" class="font-semibold text-gray-800"></p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Airline</p>
+                            <p id="airline-display" class="font-semibold text-gray-800"></p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Class</p>
+                            <p id="class-display" class="font-semibold text-gray-800"></p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Best Month</p>
+                            <p id="best-month-display" class="font-semibold text-green-600"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-green-400 to-green-600 rounded-xl shadow-lg p-6 text-white">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Lowest Price</h3>
+                            <i data-lucide="trending-down" class="w-6 h-6"></i>
+                        </div>
+                        <p id="min-price" class="text-3xl font-bold"></p>
+                        <p id="savings" class="text-green-100 text-sm mt-1"></p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Average Price</h3>
+                            <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                        </div>
+                        <p id="avg-price" class="text-3xl font-bold"></p>
+                        <p class="text-blue-100 text-sm mt-1">Based on 12 months</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-red-400 to-red-600 rounded-xl shadow-lg p-6 text-white">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-semibold">Highest Price</h3>
+                            <i data-lucide="trending-up" class="w-6 h-6"></i>
+                        </div>
+                        <p id="max-price" class="text-3xl font-bold"></p>
+                        <p class="text-red-100 text-sm mt-1">Peak season pricing</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Price Trends by Month</h2>
+                    <div id="chart-container" style="width: 100%; height: 400px;"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-8 mt-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Monthly Price Breakdown</h2>
+                    <div id="monthly-breakdown" class="grid md:grid-cols-4 gap-4">
+                        <!-- Monthly breakdown will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Data
+        const departureCities = [
+            'Delhi (DEL)',
+            'Mumbai (BOM)',
+            'Bengaluru (BLR)',
+            'Hyderabad (HYD)',
+            'Chennai (MAA)',
+            'Kolkata (CCU)',
+            'Kochi (COK)',
+            'Ahmedabad (AMD)',
+            'Goa - Dabolim (GOI)',
+            'Goa - Mopa (GOX)',
+            'Pune (PNQ)'
+        ];
+
+        const destinationCountries = [
+            'United Arab Emirates (UAE)',
+            'Thailand',
+            'Malaysia',
+            'United States',
+            'United Kingdom',
+            'Canada',
+            'Australia',
+            'Indonesia',
+            'Azerbaijan',
+            'Singapore'
+        ];
+
+        const airlines = [
+            'Emirates', 'Qatar Airways', 'Singapore Airlines', 'Delta Airlines',
+            'United Airlines', 'British Airways', 'Lufthansa', 'Air India'
+        ];
+
+        const flightClasses = ['Economy', 'Premium Economy', 'Business', 'First Class'];
+
+        // App state
+        let currentPage = 'login';
+        let isLogin = true;
+        let user = null;
+        let registeredUsers = [];
+        let searchParams = {
+            from: '',
+            to: '',
+            airline: '',
+            flightClass: ''
+        };
+        let priceData = null;
+
+        // DOM elements
+        const loginPage = document.getElementById('login-page');
+        const searchPage = document.getElementById('search-page');
+        const resultsPage = document.getElementById('results-page');
+        
+        // Login page elements
+        const loginTab = document.getElementById('login-tab');
+        const signupTab = document.getElementById('signup-tab');
+        const nameField = document.getElementById('name-field');
+        const nameInput = document.getElementById('name-input');
+        const emailInput = document.getElementById('email-input');
+        const passwordInput = document.getElementById('password-input');
+        const authButton = document.getElementById('auth-button');
+        const nameError = document.getElementById('name-error');
+        const emailError = document.getElementById('email-error');
+        const passwordError = document.getElementById('password-error');
+        
+        // Search page elements
+        const fromSelect = document.getElementById('from-select');
+        const toSelect = document.getElementById('to-select');
+        const airlineSelect = document.getElementById('airline-select');
+        const classSelect = document.getElementById('class-select');
+        const searchButton = document.getElementById('search-button');
+        const logoutButton = document.getElementById('logout-button');
+        
+        // Results page elements
+        const routeDisplay = document.getElementById('route-display');
+        const airlineDisplay = document.getElementById('airline-display');
+        const classDisplay = document.getElementById('class-display');
+        const bestMonthDisplay = document.getElementById('best-month-display');
+        const minPrice = document.getElementById('min-price');
+        const maxPrice = document.getElementById('max-price');
+        const avgPrice = document.getElementById('avg-price');
+        const savings = document.getElementById('savings');
+        const chartContainer = document.getElementById('chart-container');
+        const monthlyBreakdown = document.getElementById('monthly-breakdown');
+        const newSearchButton = document.getElementById('new-search-button');
+        const resultsLogoutButton = document.getElementById('results-logout-button');
+
+        // Initialize dropdowns
+        function populateDropdowns() {
+            // Clear existing options
+            fromSelect.innerHTML = '<option value="">Select departure city</option>';
+            toSelect.innerHTML = '<option value="">Select destination country</option>';
+            airlineSelect.innerHTML = '<option value="">Select airline</option>';
+            classSelect.innerHTML = '<option value="">Select class</option>';
+            
+            // Populate from cities
+            departureCities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city;
+                fromSelect.appendChild(option);
+            });
+            
+            // Populate to countries
+            destinationCountries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                toSelect.appendChild(option);
+            });
+            
+            // Populate airlines
+            airlines.forEach(airline => {
+                const option = document.createElement('option');
+                option.value = airline;
+                option.textContent = airline;
+                airlineSelect.appendChild(option);
+            });
+            
+            // Populate classes
+            flightClasses.forEach(cls => {
+                const option = document.createElement('option');
+                option.value = cls;
+                option.textContent = cls;
+                classSelect.appendChild(option);
+            });
+        }
+
+        // Helper functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        function validateName(name) {
+            return name.trim().length >= 2;
+        }
+
+        function generatePriceData(from, to, airline, flightClass) {
+            const basePrice = {
+                'Economy': 25000,
+                'Premium Economy': 50000,
+                'Business': 125000,
+                'First Class': 250000
+            }[flightClass];
+
+            const months = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+            ];
+
+            return months.map((month, index) => {
+                const seasonalFactor = Math.sin(index / 12 * Math.PI * 2) * 0.3 + 1;
+                const randomFactor = Math.random() * 0.2 + 0.9;
+                const price = Math.round(basePrice * seasonalFactor * randomFactor);
+                
+                return {
+                    month,
+                    price,
+                    trend: index > 0 ? (price > basePrice ? 'up' : 'down') : 'neutral'
+                };
+            });
+        }
+
+        // Page navigation
+        function showPage(page) {
+            loginPage.classList.add('hidden');
+            searchPage.classList.add('hidden');
+            resultsPage.classList.add('hidden');
+            
+            if (page === 'login') {
+                loginPage.classList.remove('hidden');
+            } else if (page === 'search') {
+                searchPage.classList.remove('hidden');
+            } else if (page === 'results') {
+                resultsPage.classList.remove('hidden');
+            }
+            
+            currentPage = page;
+        }
+
+        // Event listeners
+        loginTab.addEventListener('click', () => {
+            isLogin = true;
+            loginTab.classList.add('bg-white', 'shadow-md', 'text-blue-600', 'font-semibold');
+            loginTab.classList.remove('text-gray-600');
+            signupTab.classList.remove('bg-white', 'shadow-md', 'text-blue-600', 'font-semibold');
+            signupTab.classList.add('text-gray-600');
+            nameField.classList.add('hidden');
+            authButton.textContent = 'Login';
+        });
+
+        signupTab.addEventListener('click', () => {
+            isLogin = false;
+            signupTab.classList.add('bg-white', 'shadow-md', 'text-blue-600', 'font-semibold');
+            signupTab.classList.remove('text-gray-600');
+            loginTab.classList.remove('bg-white', 'shadow-md', 'text-blue-600', 'font-semibold');
+            loginTab.classList.add('text-gray-600');
+            nameField.classList.remove('hidden');
+            authButton.textContent = 'Sign Up';
+        });
+
+        authButton.addEventListener('click', () => {
+            let newErrors = { email: '', password: '', name: '' };
+            let isValid = true;
+
+            // Reset errors
+            nameError.classList.add('hidden');
+            emailError.classList.add('hidden');
+            passwordError.classList.add('hidden');
+
+            // Validate email
+            if (!emailInput.value) {
+                newErrors.email = 'Email is required';
+                isValid = false;
+            } else if (!validateEmail(emailInput.value)) {
+                newErrors.email = 'Please enter a valid email address';
+                isValid = false;
+            }
+
+            // Validate password
+            if (!passwordInput.value) {
+                newErrors.password = 'Password is required';
+                isValid = false;
+            } else if (!validatePassword(passwordInput.value)) {
+                newErrors.password = 'Password must be at least 6 characters long';
+                isValid = false;
+            }
+
+            // Validate name for signup
+            if (!isLogin) {
+                if (!nameInput.value) {
+                    newErrors.name = 'Name is required';
+                    isValid = false;
+                } else if (!validateName(nameInput.value)) {
+                    newErrors.name = 'Name must be at least 2 characters long';
+                    isValid = false;
+                }
+
+                // Check if user already exists
+                const userExists = registeredUsers.find(u => u.email === emailInput.value);
+                if (userExists) {
+                    newErrors.email = 'This email is already registered. Please login instead.';
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    // Register new user
+                    const newUser = {
+                        name: nameInput.value,
+                        email: emailInput.value,
+                        password: passwordInput.value
+                    };
+                    registeredUsers.push(newUser);
+                    user = { email: emailInput.value, name: nameInput.value };
+                    showPage('search');
+                    // Clear form
+                    nameInput.value = '';
+                    emailInput.value = '';
+                    passwordInput.value = '';
+                }
+            } else {
+                // Login
+                const existingUser = registeredUsers.find(
+                    u => u.email === emailInput.value && u.password === passwordInput.value
+                );
+
+                if (!existingUser) {
+                    newErrors.email = 'Invalid email or password. Please sign up if you don\'t have an account.';
+                    isValid = false;
+                } else if (isValid) {
+                    user = { email: existingUser.email, name: existingUser.name };
+                    showPage('search');
+                    // Clear form
+                    emailInput.value = '';
+                    passwordInput.value = '';
+                }
+            }
+
+            // Display errors
+            if (newErrors.name) {
+                nameError.textContent = newErrors.name;
+                nameError.classList.remove('hidden');
+            }
+            if (newErrors.email) {
+                emailError.textContent = newErrors.email;
+                emailError.classList.remove('hidden');
+            }
+            if (newErrors.password) {
+                passwordError.textContent = newErrors.password;
+                passwordError.classList.remove('hidden');
+            }
+        });
+
+        searchButton.addEventListener('click', () => {
+            // Get current values from dropdowns
+            searchParams = {
+                from: fromSelect.value,
+                to: toSelect.value,
+                airline: airlineSelect.value,
+                flightClass: classSelect.value
+            };
+
+            console.log('Search params:', searchParams);
+
+            // Check if all fields are filled
+            if (searchParams.from && searchParams.to && searchParams.airline && searchParams.flightClass) {
+                priceData = generatePriceData(
+                    searchParams.from,
+                    searchParams.to,
+                    searchParams.airline,
+                    searchParams.flightClass
+                );
+                console.log('Price data generated:', priceData);
+                showResults();
+                showPage('results');
+            } else {
+                alert('Please fill in all fields before searching.');
+            }
+        });
+
+        logoutButton.addEventListener('click', handleLogout);
+        resultsLogoutButton.addEventListener('click', handleLogout);
+
+        newSearchButton.addEventListener('click', () => {
+            showPage('search');
+        });
+
+        function handleLogout() {
+            user = null;
+            showPage('login');
+            searchParams = { from: '', to: '', airline: '', flightClass: '' };
+            priceData = null;
+            // Reset form fields
+            fromSelect.value = '';
+            toSelect.value = '';
+            airlineSelect.value = '';
+            classSelect.value = '';
+            nameError.classList.add('hidden');
+            emailError.classList.add('hidden');
+            passwordError.classList.add('hidden');
+        }
+
+        function showResults() {
+            // Update flight details
+            routeDisplay.textContent = `${searchParams.from} → ${searchParams.to}`;
+            airlineDisplay.textContent = searchParams.airline;
+            classDisplay.textContent = searchParams.flightClass;
+
+            // Calculate price statistics
+            const avgPriceValue = Math.round(priceData.reduce((sum, d) => sum + d.price, 0) / priceData.length);
+            const minPriceValue = Math.min(...priceData.map(d => d.price));
+            const maxPriceValue = Math.max(...priceData.map(d => d.price));
+            const bestMonth = priceData.reduce((min, d) => d.price < min.price ? d : min, priceData[0]);
+
+            // Update price displays
+            minPrice.textContent = `₹${minPriceValue.toLocaleString('en-IN')}`;
+            maxPrice.textContent = `₹${maxPriceValue.toLocaleString('en-IN')}`;
+            avgPrice.textContent = `₹${avgPriceValue.toLocaleString('en-IN')}`;
+            savings.textContent = `Save up to ₹${(maxPriceValue - minPriceValue).toLocaleString('en-IN')}`;
+            bestMonthDisplay.textContent = `${bestMonth.month} - ₹${bestMonth.price.toLocaleString('en-IN')}`;
+
+            // Create chart
+            createChart();
+
+            // Update monthly breakdown
+            updateMonthlyBreakdown(minPriceValue, maxPriceValue);
+        }
+
+        function createChart() {
+            // Clear previous chart
+            chartContainer.innerHTML = '';
+            
+            // Create a simple chart using HTML/CSS
+            const chart = document.createElement('div');
+            chart.className = 'relative h-80 mt-4';
+            
+            // Create chart bars for each month
+            const maxChartPrice = Math.max(...priceData.map(d => d.price));
+            const minChartPrice = Math.min(...priceData.map(d => d.price));
+            
+            const chartBars = document.createElement('div');
+            chartBars.className = 'flex items-end justify-between h-64 space-x-2';
+            
+            priceData.forEach((data, index) => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'flex flex-col items-center flex-1';
+                
+                const barHeight = ((data.price - minChartPrice) / (maxChartPrice - minChartPrice)) * 100;
+                const isMinPrice = data.price === minChartPrice;
+                const isMaxPrice = data.price === maxChartPrice;
+                
+                const bar = document.createElement('div');
+                bar.className = `w-full rounded-t transition-all hover:opacity-80 ${
+                    isMinPrice ? 'bg-green-500' : 
+                    isMaxPrice ? 'bg-red-500' : 
+                    'bg-blue-500'
+                }`;
+                bar.style.height = `${Math.max(barHeight, 10)}%`;
+                bar.title = `${data.month}: ₹${data.price.toLocaleString('en-IN')}`;
+                
+                const label = document.createElement('div');
+                label.className = 'text-xs text-gray-600 mt-2 text-center';
+                label.textContent = data.month;
+                
+                const priceLabel = document.createElement('div');
+                priceLabel.className = 'text-xs text-gray-800 font-semibold mt-1';
+                priceLabel.textContent = `₹${(data.price/1000).toFixed(0)}k`;
+                
+                barContainer.appendChild(bar);
+                barContainer.appendChild(priceLabel);
+                barContainer.appendChild(label);
+                chartBars.appendChild(barContainer);
+            });
+            
+            chart.appendChild(chartBars);
+            
+            // Add Y-axis labels
+            const yAxis = document.createElement('div');
+            yAxis.className = 'absolute left-0 top-0 h-64 flex flex-col justify-between text-xs text-gray-600';
+            yAxis.innerHTML = `
+                <div>₹${maxChartPrice.toLocaleString('en-IN')}</div>
+                <div>₹${Math.round((maxChartPrice + minChartPrice) / 2).toLocaleString('en-IN')}</div>
+                <div>₹${minChartPrice.toLocaleString('en-IN')}</div>
+            `;
+            chart.appendChild(yAxis);
+            
+            chartContainer.appendChild(chart);
+        }
+
+        function updateMonthlyBreakdown(minPriceValue, maxPriceValue) {
+            // Clear previous breakdown
+            monthlyBreakdown.innerHTML = '';
+            
+            // Create monthly breakdown cards
+            priceData.forEach(data => {
+                const card = document.createElement('div');
+                let cardClass = 'p-4 rounded-lg border-2 transition-all hover:shadow-md ';
+                
+                if (data.price === minPriceValue) {
+                    cardClass += 'border-green-500 bg-green-50';
+                } else if (data.price === maxPriceValue) {
+                    cardClass += 'border-red-500 bg-red-50';
+                } else {
+                    cardClass += 'border-gray-200 bg-gray-50';
+                }
+                
+                card.className = cardClass;
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold text-gray-800">${data.month}</span>
+                        <i data-lucide="calendar" class="w-4 h-4 text-gray-500"></i>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-800">₹${data.price.toLocaleString('en-IN')}</p>
+                    ${data.price === minPriceValue ? '<p class="text-xs text-green-600 font-semibold mt-1">BEST DEAL</p>' : ''}
+                    ${data.price === maxPriceValue ? '<p class="text-xs text-red-600 font-semibold mt-1">PEAK PRICE</p>' : ''}
+                `;
+                
+                monthlyBreakdown.appendChild(card);
+            });
+            
+            // Refresh icons
+            lucide.createIcons();
+        }
+
+        // Initialize the app
+        populateDropdowns();
+        showPage('login');
+    </script>
+</body>
+</html>
